@@ -12,6 +12,8 @@ Install the pack and select its artwork in a compatible addon's glow, status-bar
 The pack has 40 icon glows and 102 status-bar fills; LibOrbitGlow owns two baseline dispel outlines.
 
 ## Implementation
+`Orbit-Media.toc` loads `Core/Core.xml`. The catalogue loads before artwork and library registration.
+
 `Catalog.lua` publishes the read-only `OrbitMedia.catalogApiVersion = 1` API with data-only `Get` and `Enumerate`
 methods. It freezes copied records, rejects duplicate keys/cycles and builds deterministic snapshots during registration.
 Consumer reads are immutable and allocation-free; consumers own rendering, masks, placement, lifecycle and settings.

@@ -8,7 +8,7 @@ Keep optional animation bytes outside Orbit while allowing a compatible cast-bar
 masks, tint, lifecycle and settings.
 
 ## Implementation
-`../CastCompletion.lua` publishes immutable `cast-completion` descriptors. Each mode carries its frame paths, frame-start
+`../Core/CastCompletion.lua` publishes immutable `cast-completion` descriptors. Each mode carries its frame paths, frame-start
 times, hold duration and fade duration; no descriptor creates frames or runs animation code. Starlight has eight opaque
 512 x 64 cast frames and twenty transparent 128 x 64 channel frames. Arcane, Surge and Aurora each have twenty 512 x 64
 frames per mode. Cast frames contain the calm filled body; channel frames remain transparent outside the compact effect.

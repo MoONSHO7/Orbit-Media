@@ -7,7 +7,7 @@ Sculpted satin-pewter Warcraft character ornaments published through Orbit-Media
 Keep large decorative assets outside Orbit while allowing compatible HUD hosts to offer stable left/right choices.
 
 ## Implementation
-`../HUDArtwork.lua` publishes one immutable `hud-artwork` record per character. Each record owns its stable key,
+`../Core/HUDArtwork.lua` publishes one immutable `hud-artwork` record per character. Each record owns its stable key,
 localized Orbit label key, aspect ratio, random-selection eligibility and both external-addon paths. Consumers own frame
 creation, placement, scaling, masks, menus and saved settings; the provider never creates or mutates their UI.
 

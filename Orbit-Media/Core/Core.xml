@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Catalog.lua"/>
+    <Script file="HUDArtwork.lua"/>
+    <Script file="CastCompletion.lua"/>
+    <Script file="RegisterStatusBars.lua"/>
+    <Script file="Register.lua"/>
+</Ui>

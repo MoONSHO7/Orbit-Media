@@ -13,8 +13,4 @@
 ## X-Category: Interface Enhancements - Artwork
 ## X-Curse-Project-ID: 1586459
 
-Catalog.lua
-HUDArtwork.lua
-CastCompletion.lua
-RegisterStatusBars.lua
-Register.lua
+Core\Core.xml

@@ -98,7 +98,7 @@ def build(library, output):
 
     lua = lua_library()
     addon_private = lua.table()
-    lua.execute(read(addon / "Register.lua"), "Orbit-Media", addon_private)
+    lua.execute(read(addon / "Core/Register.lua"), "Orbit-Media", addon_private)
     icons = []
     for key, definition in sorted(lua.globals().lib.glows.items()):
         shapes = {}
@@ -112,7 +112,7 @@ def build(library, output):
                       "shapes": shapes, "rows": definition.rows, "cols": definition.cols,
                       "frames": definition.frames, "duration": 1})
 
-    lua.execute(read(addon / "RegisterStatusBars.lua"), "Orbit-Media", addon_private)
+    lua.execute(read(addon / "Core/RegisterStatusBars.lua"), "Orbit-Media", addon_private)
     fills = []
     for _, definition in lua.globals().captured.items():
         if definition.kind != "statusbar":
