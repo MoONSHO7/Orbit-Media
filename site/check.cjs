@@ -42,16 +42,18 @@ const path = require('node:path');
     assert.equal(await page.locator('canvas').first().evaluate(canvas => canvas.toDataURL()), frame, 'Pause must hold a frame');
     await page.getByRole('button', {name: 'Gold', exact: true}).click();
     await page.waitForFunction(previous => document.querySelector('canvas').toDataURL() !== previous, frame);
-    await page.locator('#icon-shape').selectOption('chamfer');
-    for (let index = 0; index < 40; index += 4) {
-      await page.locator('.art-card').nth(index).scrollIntoViewIfNeeded();
+    for (const style of ['notch', 'blade', 'chamfer']) {
+      await page.locator('#icon-shape').selectOption(style);
+      for (let index = 0; index < 40; index += 4) {
+        await page.locator('.art-card').nth(index).scrollIntoViewIfNeeded();
+        await page.waitForLoadState('networkidle');
+      }
+      await page.evaluate(() => scrollTo(0, 0));
       await page.waitForLoadState('networkidle');
+      assert.equal(await page.locator(`.art-card[data-shape="${style}"]`).count(), 36);
+      assert.equal(await page.locator('.art-card[data-shape="square"]').count(), 4);
+      await screenshot(`desktop-icons-${style}`);
     }
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForLoadState('networkidle');
-    assert.equal(await page.locator('.art-card[data-shape="chamfer"]').count(), 36);
-    assert.equal(await page.locator('.art-card[data-shape="square"]').count(), 4);
-    await screenshot('desktop-icons-chamfer');
     await page.locator('#play').click();
     const chamferFrame = await page.locator('canvas').first().evaluate(canvas => canvas.toDataURL());
     await page.waitForFunction(previous => document.querySelector('canvas').toDataURL() !== previous, chamferFrame);
@@ -103,16 +105,26 @@ const path = require('node:path');
     }
     assert.equal(await page.locator('#contour').isDisabled(), true);
     await page.locator('.copy').first().click();
-    assert.match(await page.evaluate(() => window.copiedText), /shape = "chamfer-large"/);
+    assert.match(await page.evaluate(() => window.copiedText), /shape = "blade-large"/);
     await page.locator('#dispel-shape').selectOption('auto');
-    await page.locator('#contour').selectOption('chamfer');
-    await page.locator('#radius').fill('8');
-    await page.waitForLoadState('networkidle');
-    await screenshot('desktop-chamfer');
+    for (const [kind, radius, shape] of [['notch', '8', 'notch'], ['blade', '10', 'blade'], ['chamfer', '8', 'chamfer']]) {
+      await page.locator('#aspect').selectOption('4');
+      await page.locator('#contour').selectOption(kind);
+      await page.locator('#radius').fill(radius);
+      await page.waitForFunction(expected => [...document.querySelectorAll('.art-card')].every(card => card.dataset.shape.startsWith(expected)), shape);
+      await page.locator('.copy').first().click();
+      assert.match(await page.evaluate(() => window.copiedText), new RegExp(`kind = "${kind}", ${kind === 'notch' ? 'radius' : 'cut'} = ${radius}`));
+      await screenshot(`desktop-${kind}`);
+    }
 
     await category('fills');
     assert.equal(await page.locator('.art-card').count(), 102);
     await screenshot('desktop-fills');
+    for (const corner of ['chamfer', 'notch', 'blade']) {
+      await page.locator('#fill-corner').selectOption(corner);
+      await screenshot(`desktop-fills-${corner}`);
+    }
+    await page.locator('#fill-corner').selectOption('soft');
     await page.locator('#family').selectOption('Rustic');
     assert.equal(await page.locator('.art-card:visible').count(), 20);
     await page.locator('#family').selectOption('Raised');

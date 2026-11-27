@@ -13,7 +13,8 @@ Open directly on the category tabs. Keep labels factual and focus on artwork, co
 `index.html`, `style.css` and `gallery.js` consume the resulting `catalog.json`; visible cards load their selected assets
 and animate the native 30-frame loops. Icon size selects the closest registered rounded sheet for the 5/10/14-unit
 border radii, including near-circular and circular outlines on small icons. The magnified preview uses LibOrbitGlow's
-1.4 scale. Chamfered retains straight 12.5% cuts; radial designs reuse square. Dispels use registered contour geometry.
+1.4 scale. Chamfer and Notch use 5/40 corners and Blade 7/40 cuts on two corners, each a single baked sheet; radial
+designs reuse square. Dispels use registered contour geometry; fill corners preview every Orbit border shape.
 The browser preserves source alpha and multiplies source RGB by tint before BLEND/ADD composition.
 The same build renders the current media, library and gallery READMEs into `dist/docs`, so website documentation travels
 with the artwork snapshot. Cached PNGs are reused only while both source and export hashes match.

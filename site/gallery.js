@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const state = { category: 'icons', tint: '#80cfbe', playing: !reducedMotion.matches, speed: 1,
   shape: 'square', iconSize: 40, contour: 'rounded', radius: 8, aspect: 4, explicit: 'auto', fill: 72,
-  corner: 5, family: 'all',
+  corner: 'soft', family: 'all',
   query: '', revision: 0, time: 0 };
 const descriptions = {
   icons: ['ORBIT-MEDIA', 'Icon glows', 'Animated outlines and radial effects registered with LibOrbitGlow.'],
@@ -12,6 +12,11 @@ const descriptions = {
 const images = new Map();
 const observedCards = new WeakMap();
 const iconRadii = { soft: 5, softer: 10, round: 14 };
+// Orbit's border geometry in 40-unit icon terms; cut-style glows are baked once at that reference size.
+const iconCuts = { chamfer: ['chamfer', 5 / 40], notch: ['notch', 5 / 40], blade: ['blade', 7 / 40] };
+const fillCorners = { square: ['square', 0], soft: ['rounded', 5], softer: ['rounded', 10], round: ['rounded', 14],
+  chamfer: ['chamfer', 5], notch: ['notch', 5], blade: ['blade', 7] };
+const contourFields = { rounded: 'radius', notch: 'radius', chamfer: 'cut', blade: 'cut' };
 const iconFractions = { square: 0, 'soft-small': 1 / 16, soft: 5 / 40, 'soft-large': 3 / 16,
   softer: 10 / 40, 'softer-large': 12 / 40, round: 14 / 40, 'round-large': 7 / 16, 'round-full': 1 / 2 };
 let catalog, cards = [], toastTimer, priorTime = performance.now();
@@ -124,6 +129,16 @@ function outline(context, x, y, width, height, kind, amount) {
     context.lineTo(x + width, y + corner); context.lineTo(x + width, y + height - corner);
     context.lineTo(x + width - corner, y + height); context.lineTo(x + corner, y + height);
     context.lineTo(x, y + height - corner); context.lineTo(x, y + corner); context.closePath();
+  } else if (kind === 'notch' && corner > 0) {
+    context.moveTo(x + corner, y); context.lineTo(x + width - corner, y);
+    context.arc(x + width, y, corner, Math.PI, Math.PI / 2, true); context.lineTo(x + width, y + height - corner);
+    context.arc(x + width, y + height, corner, Math.PI * 1.5, Math.PI, true); context.lineTo(x + corner, y + height);
+    context.arc(x, y + height, corner, 0, -Math.PI / 2, true); context.lineTo(x, y + corner);
+    context.arc(x, y, corner, Math.PI / 2, 0, true); context.closePath();
+  } else if (kind === 'blade' && corner > 0) {
+    context.moveTo(x + corner, y); context.lineTo(x + width, y); context.lineTo(x + width, y + height - corner);
+    context.lineTo(x + width - corner, y + height); context.lineTo(x, y + height); context.lineTo(x, y + corner);
+    context.closePath();
   } else context.roundRect(x, y, width, height, kind === 'square' ? 0 : corner);
 }
 
@@ -148,8 +163,8 @@ function render(entry, frame) {
   if (entry.kind === 'icons') {
     const side = Math.min(logicalWidth, logicalHeight) * 0.58;
     const x = (logicalWidth - side) / 2, y = (logicalHeight - side) / 2;
-    const corner = (state.shape === 'chamfer' ? .125 : (iconRadii[state.shape] || 0) / state.iconSize) * side;
-    outline(context, x, y, side, side, state.shape === 'chamfer' ? 'chamfer' : 'rounded', corner);
+    const [kind, fraction] = iconCuts[state.shape] || ['rounded', (iconRadii[state.shape] || 0) / state.iconSize];
+    outline(context, x, y, side, side, kind, fraction * side);
     const surface = context.createLinearGradient(0, y, 0, y + side);
     surface.addColorStop(0, '#273234'); surface.addColorStop(1, '#151e23');
     context.fillStyle = surface; context.fill();
@@ -166,7 +181,7 @@ function render(entry, frame) {
     const fit = Math.min((logicalWidth - 52) / baseWidth, (logicalHeight - 44) / baseHeight);
     const barWidth = baseWidth * fit, barHeight = baseHeight * fit;
     const x = (logicalWidth - barWidth) / 2, y = (logicalHeight - barHeight) / 2;
-    let kind = 'rounded', corner = state.corner;
+    let [kind, corner] = fillCorners[state.corner];
     if (entry.kind === 'dispels') {
       const geometry = entry.def.contours[entry.selected.shape];
       kind = geometry?.kind || 'square';
@@ -218,7 +233,7 @@ async function copy(entry) {
   else if (entry.kind === 'icons') value = entry.def.id;
   else {
     const contour = state.contour === 'square' ? '{ kind = "square" }'
-      : `{ kind = "${state.contour}", ${state.contour === 'rounded' ? 'radius' : 'cut'} = ${state.radius} }`;
+      : `{ kind = "${state.contour}", ${contourFields[state.contour]} = ${state.radius} }`;
     const geometry = state.explicit === 'auto' ? `contour = ${contour}` : `shape = "${state.explicit}"`;
     value = `lib.StatusBar:Show(frame, { glow = "${entry.def.id}", width = ${60 * state.aspect}, height = 60, ${geometry} })`;
   }
@@ -328,7 +343,7 @@ async function boot() {
   for (const [id, key, cast] of [
     ['tint', 'tint', String], ['speed', 'speed', Number], ['icon-shape', 'shape', String], ['icon-size', 'iconSize', Number],
     ['contour', 'contour', String], ['radius', 'radius', Number], ['aspect', 'aspect', Number],
-    ['dispel-shape', 'explicit', String], ['fill', 'fill', Number], ['fill-corner', 'corner', Number], ['family', 'family', String],
+    ['dispel-shape', 'explicit', String], ['fill', 'fill', Number], ['fill-corner', 'corner', String], ['family', 'family', String],
   ]) $(id).addEventListener('input', event => { state[key] = cast(event.target.value); refresh(); });
   $('search').addEventListener('input', event => { state.query = event.target.value.trim().toLowerCase(); refresh(); });
   $('play').addEventListener('click', () => setPlaying(!state.playing));

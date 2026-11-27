@@ -16,7 +16,7 @@ def git(*arguments, data=None):
     return result.stdout.decode("utf-8").strip()
 
 
-def publish(do_publish):
+def publish(do_publish, subject):
     output = SITE / "dist"
     catalog = json.loads((output / "catalog.json").read_text(encoding="utf-8"))
     names = [".nojekyll", "index.html", "style.css", "gallery.js", "catalog.json", "orbit.png",
@@ -64,7 +64,7 @@ def publish(do_publish):
     if tree_id == git("rev-parse", f"{remote}^{{tree}}"):
         print("The published gallery already matches this build.")
         return
-    commit = git("commit-tree", tree_id, "-p", remote, data=(SUBJECT + "\n").encode("utf-8"))
+    commit = git("commit-tree", tree_id, "-p", remote, data=(subject + "\n").encode("utf-8"))
     subprocess.run(["git", "-C", str(REPO), "push", "origin", f"{commit}:{BRANCH}"], check=True)
     git("update-ref", BRANCH, commit, local)
     print(f"Published {commit} to gh-pages.")
@@ -74,4 +74,6 @@ def publish(do_publish):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish", action="store_true", help="Publish this build; otherwise review only")
-    publish(parser.parse_args().publish)
+    parser.add_argument("--subject", default=SUBJECT, help="Commit subject for the gh-pages update")
+    arguments = parser.parse_args()
+    publish(arguments.publish, arguments.subject)
