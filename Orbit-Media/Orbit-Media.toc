@@ -1,4 +1,4 @@
-## Interface: 120100, 120105, 16001
+## Interface: 120100, 120105, 120107, 16001
 ## Title: Orbit: Media
 ## IconTexture: Interface\AddOns\Orbit-Media\Orbit.png
 ## Notes: Shared media, HUD artwork and cast-completion sequences. Works independently of Orbit.
